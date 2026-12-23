@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<!--Created by Stan Pieklo and Claude AI Sonet 5.5 on 12/22/26 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vim practice lab</title>
+<meta name="claude:search" content="An interactive Vi/Vim trainer with a working Vim editor built into the page. Learners read an introduction to Vi and Vim on its own tab, work through 16 short lessons with hands-on exercises scored against par, practise freely in a sandbox, quiz themselves with 25-question multiple-choice drill rounds scored as a percentage and look up commands in a searchable cheat sheet. Dark terminal editor on a navy-banded page, similar to vimtutor or Vim Adventures. A toolbar has a Home link, a dark mode toggle and a reset-progress button with a confirmation dialog.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfcfa,#0e1310);--ink:light-dark(#13201a,#e4ebe5);--mut:light-dark(#56665b,#9aaa9e);--line:light-dark(#dbe3dd,#28332c);--card:light-dark(#ffffff,#151c17);--g:#14213d;--gt:light-dark(#14213d,#9db4e0);--acc:#ffcc33}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.08;margin:0;font-weight:700}
+kbd,code,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+kbd{display:inline-block;padding:1px 7px;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;background:var(--card);font-size:.88em;line-height:1.5;white-space:pre}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+button:hover{border-color:var(--gt)}button.pri{background:var(--g);color:#fff;border-color:transparent}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}pre,.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:#14213d;color:#fff}
+.top .bar0{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:12px;padding-bottom:0}
+.hb{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff;font-size:15px;font-weight:600;text-decoration:none;cursor:pointer}
+.hb:hover{background:rgba(255,255,255,.12);border-color:#fff}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:20px}.modal[hidden]{display:none}
+.mbox{background:var(--card);color:var(--ink);border-radius:14px;padding:22px;max-width:440px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.mbox h3{font-size:24px;margin-bottom:8px}.mbox p{margin:0 0 18px;color:var(--mut)}.mbox .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.danger{background:#c0392b;color:#fff;border-color:transparent}
+.top .wrap:not(.bar0){display:flex;flex-wrap:wrap;gap:16px 40px;align-items:flex-end;justify-content:space-between;padding-top:28px;padding-bottom:18px}
+.top h1{font-size:clamp(32px,5vw,48px)}.top p{margin:8px 0 0;max-width:60ch;color:#dfe3ff}
+.prog{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin-bottom:26px;padding:14px 18px;border:1px solid var(--line);border-radius:14px;background:var(--card)}.prog .pct{font:700 34px/1 "Space Grotesk",sans-serif;color:var(--gt)}.prog .txt{font-size:15px;color:var(--mut)}.prog .bar{flex:1 1 220px;height:10px;border-radius:10px;background:var(--line);overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--gt);transition:width .3s}
+.tabs{background:#14213d;border-top:1px solid rgba(255,255,255,.12);position:sticky;top:0;z-index:5}
+.tabs .wrap{display:flex;gap:4px}
+.tabs a{flex:none;color:#dfe3ff;text-decoration:none;padding:12px 14px;font-weight:600;border-bottom:3px solid transparent}
+.tabs a.act{color:#fff;border-color:var(--acc)}
+</style>
+<header class="top">
+<div class="wrap bar0"><a class="hb" href="https://cybit-prof.github.io">← Home</a><span style="flex:1"></span><button type="button" class="hb" id="bTheme" aria-pressed="false">Dark mode</button><button type="button" class="hb" id="bResetAll">Reset progress</button></div>
+<div class="wrap">
+  <div><h1>Vim practice lab</h1><p>Learn Vi and Vim by typing real commands into a working editor: 16 short lessons, a free-play sandbox, quick-fire drills and a cheat sheet.</p></div>
+</div></header>
+<nav class="tabs"><div class="wrap scroll"><a href="#intro">Intro</a><a href="#lessons">Lessons</a><a href="#sandbox">Sandbox</a><a href="#drill">Drill</a><a href="#cheatsheet">Cheat sheet</a></div></nav>
+
+<style>
+main{padding:28px 0 60px}
+.lgrid{display:grid;grid-template-columns:250px minmax(0,1fr);gap:32px;align-items:start}
+.lgrid aside ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.lgrid aside button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;border:0;background:none;padding:6px 10px;min-height:40px;border-radius:8px;font-size:15px}
+.lgrid aside button:hover{background:var(--card)}.lgrid aside button.act{background:var(--card);box-shadow:inset 3px 0 var(--gt);font-weight:600}
+.lgrid aside .n{width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:13px;border:1px solid var(--line)}
+.lgrid aside .ok .n{background:var(--gt);border-color:var(--gt);color:var(--bg)}
+.lgrid aside .t{flex:1}.lgrid aside .ck{font-size:13px;color:var(--mut)}
+.lmain h2{font-size:clamp(28px,3.6vw,38px)}.lmain .intro{max-width:70ch;margin:10px 0 14px}
+.keys{display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:22px;font-size:14px;color:var(--mut)}.keys span{white-space:nowrap}
+.task{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:12px}
+.task .num{font-weight:600;color:var(--gt)}.task p{margin:0;flex:1 1 360px;font-size:17px}
+.dots{display:flex;gap:6px}.dots button{width:28px;height:28px;min-height:0;padding:0;border-radius:50%;font-size:12px}
+.dots button.ok{background:var(--gt);color:var(--bg);border-color:var(--gt)}.dots button.cur{outline:2px solid var(--acc);outline-offset:1px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.ctl .sp{flex:1}.stat{font-size:14px;color:var(--mut)}
+.sol{margin:12px 0 0}
+.win{margin-top:14px;padding:14px 18px;border-radius:12px;background:var(--g);color:#fff;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center}
+.win b{font-family:"Space Grotesk",sans-serif;font-size:20px}.win button{background:#fff;color:#123;border:0}
+@media(max-width:860px){.lgrid{grid-template-columns:minmax(0,1fr);gap:18px}.lgrid aside{overflow-x:auto}.lgrid aside ol{display:flex;gap:6px}.lgrid aside li{flex:none}.lgrid aside .ck{display:none}.lgrid aside button{white-space:nowrap;border:1px solid var(--line)}}
+</style>
+<main>
+<section id="v-intro" class="view" hidden><div class="wrap">
+<style>
+.about{border:1px solid var(--line);border-radius:14px;background:var(--card);margin-bottom:18px}
+.ahead{padding:22px 22px 14px}.ahead h2{font-size:clamp(28px,3.6vw,38px)}
+.astart{padding:0 22px 22px}.go{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;background:var(--g);color:#fff;font-weight:600;text-decoration:none}
+.ab{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;padding:0 22px 12px}
+.ab p{margin:0 0 12px;max-width:68ch}.ab h3{font-size:18px;margin:18px 0 6px}.ab h3:first-child{margin-top:0}
+.ab ul{margin:0 0 12px;padding-left:20px}.ab li{margin-bottom:4px}
+.mdg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:center;text-align:center;font-size:14px}
+.mdg .bx{border:2px solid var(--line);border-radius:12px;padding:10px 6px;background:var(--bg)}.mdg .bx b{display:block;font:700 16px "Space Grotesk",sans-serif}
+.mdg .nrm{grid-column:2;grid-row:2;border-color:var(--gt);background:var(--g);color:#fff}
+.mdg .ins{grid-column:2;grid-row:1}.mdg .vis{grid-column:1;grid-row:2}.mdg .cmd{grid-column:3;grid-row:2}
+.mdg .note{grid-column:1/-1;grid-row:3;color:var(--mut);margin-top:4px}
+.mdg kbd{font-size:12px}
+.gram{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 4px;font-size:15px}.gram span{padding:4px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}.gram em{color:var(--mut);font-style:normal}
+@media(max-width:760px){.ab{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="about"><div class="ahead"><h2>What are Vi and Vim?</h2></div>
+<div class="ab">
+<div>
+<p><b>Vi</b> is the classic text editor of Unix. Bill Joy wrote it in 1976 for BSD Unix, and a vi-compatible editor still ships with practically every Linux distribution, macOS and BSD. <b>Vim</b> ("Vi IMproved"), first released by Bram Moolenaar in 1991, is the version almost everyone uses today. It adds undo history, syntax highlighting, visual mode, plugins and much more. Since Moolenaar's death in 2023, a community team has maintained Vim. Neovim, a modern fork started in 2014, uses the same keys.</p>
+<h3>Why learn it?</h3>
+<ul>
+<li>It's everywhere: on a server over SSH, in a container or on a rescue disk, <code>vi</code> is usually there when nothing else is.</li>
+<li>It's fast: you edit without the mouse, using short commands that combine and repeat.</li>
+<li>The keys carry over to many tools, including VS Code, JetBrains IDEs and browsers through plugins, and programs like <code>less</code> and <code>man</code>.</li>
+</ul>
+<h3>Opening and getting out</h3>
+<p>Type <code>vim notes.txt</code> (or <code>vi notes.txt</code>) in a terminal. To leave, press <kbd>Esc</kbd>, then type <kbd>:wq</kbd> and Enter to save and quit, or <kbd>:q!</kbd> to quit without saving. Knowing that one line answers the most famous Vim question of all.</p>
+</div>
+<div>
+<h3>One editor, several modes</h3>
+<p>Keys do different things depending on the mode. You live in Normal mode and step out briefly to the others.</p>
+<div class="mdg" aria-label="Vim modes diagram">
+  <div class="bx ins"><b>Insert</b>type text<br><kbd>i</kbd> <kbd>a</kbd> <kbd>o</kbd> in, <kbd>Esc</kbd> out</div>
+  <div class="bx vis"><b>Visual</b>select text<br><kbd>v</kbd> <kbd>V</kbd> in</div>
+  <div class="bx nrm"><b>Normal</b>move and run commands</div>
+  <div class="bx cmd"><b>Command line</b>save, quit, search<br><kbd>:</kbd> <kbd>/</kbd> in</div>
+  <div class="note"><kbd>Esc</kbd> always brings you back to Normal mode.</div>
+</div>
+<h3>The grammar</h3>
+<p>Most Normal-mode commands are sentences built from the same parts:</p>
+<div class="gram"><span>count</span><em>+</em><span>operator</span><em>+</em><span>motion or text object</span></div>
+<p><kbd>d</kbd><kbd>w</kbd> deletes a word, <kbd>3</kbd><kbd>d</kbd><kbd>w</kbd> deletes three, <kbd>c</kbd><kbd>i</kbd><kbd>"</kbd> changes the text inside quotes. Learn a few operators and motions and you can combine them freely.</p>
+<h3>How to use this trainer</h3>
+<p>Work through the lessons in order. Click the dark editor, then type exactly as you would in Vim. Each exercise checks itself, and par is the length of a short solution. The Sandbox is for free play, the Drill tests your recall, and the Cheat sheet lists every command.</p>
+</div>
+</div>
+<div class="astart"><a class="go" href="#lessons">Start the lessons →</a></div>
+</div>
+</div></section>
+
+<section id="v-lessons" class="view" hidden><div class="wrap">
+<div class="prog" role="group" aria-label="Lesson progress"><span class="pct" id="progPct">0%</span><span class="txt" id="progTxt">0 of 0 exercises solved</span><div class="bar"><i id="progBar"></i></div></div></div><div class="wrap lgrid">
+  <aside aria-label="Lessons"><ol id="lList"></ol></aside>
+  <div class="lmain">
+    <h2 id="lTitle">Modes: Insert and Normal</h2>
+    <p class="intro" id="lIntro"></p>
+    <div class="keys" id="lKeys"></div>
+    <div class="task"><span class="num" id="exNum"></span><p id="exTask"></p><div class="dots" id="exDots"></div></div>
+    <div id="ed1"></div>
+    <div class="ctl"><button type="button" id="bReset">Reset</button><button type="button" id="bSol">Show solution</button><span class="stat" id="exStat"></span><span class="sp"></span><button type="button" id="bPrev">Previous</button><button type="button" class="pri" id="bNext">Next</button></div>
+    <p class="sol" id="exSol" hidden></p>
+    <div class="win" id="exWin" hidden></div>
+  </div>
+</div></section>
+
+<style>
+.ed{position:relative;background:#111714;color:#d6e1d8;border-radius:12px;overflow:hidden;font:15px/1.55 "JetBrains Mono",ui-monospace,Menlo,monospace;cursor:text;box-shadow:0 1px 0 rgba(0,0,0,.05),0 10px 30px -12px rgba(0,0,0,.35)}
+.ed.on{box-shadow:0 0 0 3px var(--acc)}
+.ed .kb{position:absolute;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px;border:0;padding:0;resize:none}
+.ed .buf{position:relative;padding:10px 0;min-height:250px;max-height:430px;overflow:auto;white-space:pre}
+.ln{display:flex;padding-right:16px;min-height:1.55em}.ln.cur{background:rgba(255,255,255,.035)}
+.no{flex:none;width:4.5ch;padding-right:1.2ch;text-align:right;color:#56655a;user-select:none}.ln.cur .no{color:#c9b458}
+.tl{color:#5f87d7;padding-left:.5ch}
+.cn{background:var(--acc);color:#111}.ci{box-shadow:inset 2px 0 0 var(--acc)}.v{background:#3c5b47}.m{background:#c99a1a;color:#111}.v.m{background:#8a7a2a}
+.ed .st{display:flex;justify-content:space-between;gap:12px;background:#1d2721;color:#bfd0c3;padding:5px 14px;font-size:13px;min-height:30px;white-space:pre;overflow:hidden}
+.st .md{color:#7fdc97;font-weight:700}.st .nm{color:#6f8275}.st .err{color:#ff8f87}.st .sc{color:#e9d27a;margin-right:14px}
+.ed .tap{position:absolute;top:10px;right:12px;font:13px "IBM Plex Sans",sans-serif;background:var(--acc);color:#111;padding:3px 10px;border-radius:20px;pointer-events:none}.ed.on .tap{display:none}
+.under{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:10px}
+.mk{display:flex;gap:6px}.mk button{min-height:40px;padding:0 12px;font:14px "JetBrains Mono",monospace}
+.klog{font-size:14px;color:var(--mut);flex:1 1 260px;overflow-x:auto;white-space:nowrap}.klog kbd{margin-right:3px}
+</style>
+
+<section id="v-sandbox" class="view" hidden><div class="wrap">
+  <style>.sbx{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:32px;align-items:start}.sbx h2{font-size:clamp(28px,3.6vw,38px);margin-bottom:6px}.sbx .tips li{margin-bottom:10px}.small{font-size:14px;color:var(--mut)}@media(max-width:860px){.sbx{grid-template-columns:minmax(0,1fr)}}</style>
+  <div class="sbx">
+    <div><h2>Sandbox</h2><p class="small">A free practice buffer with sample text. Everything you learned works here; <code>:e!</code> restores the original text.</p><div id="ed2"></div><div class="ctl"><button type="button" id="bSbReset">Restore sample text</button><button type="button" id="bSbClear">Empty buffer</button></div></div>
+    <div><h3>Things to try</h3><ol class="tips">
+      <li>Rename every <code>greet</code>: <kbd>:%s/greet/welcome/g</kbd></li>
+      <li>Put the cursor in the string and type <kbd>ci"</kbd> to rewrite it</li>
+      <li>Delete a todo with <kbd>dd</kbd>, move with <kbd>j</kbd>, repeat with <kbd>.</kbd></li>
+      <li>Indent the function body: <kbd>V</kbd> <kbd>jj</kbd> <kbd>&gt;</kbd></li>
+      <li>Jump between brackets with <kbd>%</kbd></li>
+      <li>Find each todo with <kbd>/todo</kbd> and <kbd>n</kbd></li>
+      <li>Toggle numbers: <kbd>:set rnu</kbd> or <kbd>:set nonu</kbd></li>
+    </ol></div>
+  </div>
+</div></section>
+
+<section id="v-drill" class="view" hidden><div class="wrap">
+  <style>.drill{max-width:760px}.drill h2{font-size:clamp(28px,3.6vw,38px)}.drow{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:10px 0 22px}.score{display:flex;gap:22px;font-size:14px;color:var(--mut)}.score b{display:block;font:700 28px "Space Grotesk",sans-serif;color:var(--ink)}.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{border:0;border-radius:0}.seg button.act{background:var(--g);color:#fff}.qcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}.q{font-size:22px;font-weight:500;margin:0 0 18px}.q kbd{font-size:26px}.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.opts button{min-height:64px;text-align:left;padding:10px 14px;display:flex;gap:12px;align-items:center}.opts .ix{flex:none;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:13px;color:var(--mut)}.opts button.right{background:var(--g);color:#fff;border-color:var(--g)}.opts button.wrong{border-color:#c0392b;box-shadow:inset 0 0 0 1px #c0392b}.fb{min-height:28px;margin:14px 0 0;font-weight:500}.res{text-align:center;padding:10px 0 4px}.res b{display:block;font:700 64px/1 "Space Grotesk",sans-serif;color:var(--gt)}.res p{margin:8px 0 0;color:var(--mut)}.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}.mcard{border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--card)}.mcard.act{border-color:var(--gt)}.mcard h3{font-size:16px;margin-bottom:4px}.mcard .big{font:700 28px "Space Grotesk",sans-serif;color:var(--gt)}.mcard .sub{font-size:14px;color:var(--mut)}@media(max-width:560px){.modes{grid-template-columns:minmax(0,1fr)}}@media(max-width:560px){.opts{grid-template-columns:minmax(0,1fr)}}</style>
+  <div class="drill">
+    <h2>Drill</h2>
+    <div class="drow"><div class="score"><span><b id="dNum">1/25</b>question</span><span><b id="dPct">0%</b>score this round</span><span><b id="dStreak">0</b>streak</span></div><span style="flex:1"></span><div class="seg" role="group" aria-label="Question type"><button type="button" id="dA" class="act">Name the keys</button><button type="button" id="dB">Name the action</button></div></div>
+    <div class="qcard"><p class="q" id="dQ"></p><div class="opts" id="dOpts"></div><p class="fb" id="dFb"></p><div class="ctl"><button type="button" class="pri" id="dNext">Next question</button><span class="sp"></span><button type="button" id="dRestart">Restart round</button></div></div>
+    <div class="modes" id="dModes"></div>
+  </div>
+</div></section>
+
+<section id="v-cheatsheet" class="view" hidden><div class="wrap">
+  <style>.cs h2{font-size:clamp(28px,3.6vw,38px)}.cs input{width:100%;max-width:420px;min-height:44px;font-size:16px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);margin:12px 0 22px}.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}.cg{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}.cg h3{font-size:19px;margin-bottom:8px;color:var(--gt)}.cr{display:flex;gap:12px;padding:5px 0;border-top:1px solid var(--line);font-size:15px}.cr:first-of-type{border-top:0}.cr .k{flex:none;width:7.5em}.beyond{margin-top:30px;max-width:80ch}.beyond h3{font-size:22px;margin-bottom:8px}</style>
+  <div class="cs">
+    <h2>Cheat sheet</h2>
+    <input type="search" id="csQ" placeholder="Filter, e.g. delete, paste, %s" aria-label="Filter commands">
+    <div class="cgrid" id="csGrid"></div>
+    <div class="beyond"><h3>Beyond this trainer</h3><p>Real Vim has much more, all built on the same grammar of <em>count + operator + motion</em>. Worth learning next: macros (<kbd>qa</kbd> … <kbd>q</kbd>, replay with <kbd>@a</kbd>), named registers (<kbd>"ayy</kbd>, <kbd>"ap</kbd>), marks (<kbd>ma</kbd>, jump back with <kbd>`a</kbd>), split windows (<kbd>:split</kbd>, <kbd>:vsplit</kbd>, <kbd>Ctrl-w</kbd> <kbd>w</kbd>), buffers (<kbd>:e file</kbd>, <kbd>:bn</kbd>) and the global command (<kbd>:g/pattern/d</kbd>). Run <code>vimtutor</code> in a terminal for the official 30-minute tutorial.</p><p class="small">This trainer indents by 4 spaces; real Vim follows your <code>shiftwidth</code> setting (8 by default).</p></div>
+  </div>
+</div></section>
+</main>
+
+<div class="modal" id="rsModal" hidden role="dialog" aria-modal="true" aria-labelledby="rsTitle"><div class="mbox">
+  <h3 id="rsTitle">Reset all progress?</h3>
+  <p>This clears every solved exercise and best score, your sandbox text, your drill rounds and scores, and your place in the lessons. It can't be undone.</p>
+  <div class="row"><button type="button" id="rsNo">Cancel</button><button type="button" class="danger" id="rsYes">Yes, reset everything</button></div>
+</div></div>
+
+<script id="eng">
+const SW=4;
+const parseKeys=s=>{const o=[];for(let i=0;i<s.length;i++){if(s[i]==='<'){const j=s.indexOf('>',i),t=j>0?s.slice(i,j+1):'';if(/^<(Esc|CR|BS|Tab|Del|Left|Right|Up|Down|C-.)>$/.test(t)){o.push(t);i=j;continue}}o.push(s[i])}return o};
+const cls=ch=>ch===undefined||/\s/.test(ch)?0:/\w/.test(ch)?1:2;
+const bcls=ch=>ch===undefined||/\s/.test(ch)?0:1;
+const swap=t=>[...t].map(c=>c===c.toUpperCase()?c.toLowerCase():c.toUpperCase()).join('');
+const isD=k=>/^\d$/.test(k);
+const PAIRS='()[]{}';
+
+class Vim{
+  constructor(text,at){this.reg={t:'',lw:false};this.number=true;this.rnu=false;this.load(text,at)}
+  load(text,at=[0,0]){this.orig=text;this.L=text.split('\n');this.r=at[0];this.c=at[1];this.mode='n';this.p=[];this.U=[];this.R=[];this.cmd='';this.ct='';this.msg='';this.saved=false;this.quit=false;this.srch=null;this.hl=false;this.lf=null;this.dot=null;this.rec=null;this.want=null;this.va=null;this.log=[];this.count=0;this.replay=false}
+  get flat(){return this.L.join('\n')}
+  off(r,c){let o=0;for(let i=0;i<r;i++)o+=this.L[i].length+1;return o+c}
+  pos(o){let r=0;while(r<this.L.length-1&&o>this.L[r].length){o-=this.L[r].length+1;r++}return[r,Math.max(0,Math.min(o,this.L[r].length))]}
+  setFlat(f){this.L=f.split('\n')}
+  go(o){[this.r,this.c]=this.pos(o)}
+  nb(r){const m=this.L[r].search(/\S/);return m<0?Math.max(0,this.L[r].length-1):m}
+  clamp(){this.r=Math.max(0,Math.min(this.r,this.L.length-1));const n=this.L[this.r].length,ins=this.mode==='i'||this.mode==='R';this.c=Math.max(0,Math.min(this.c,ins?n:Math.max(0,n-1)))}
+  save(){this.U.push({L:this.L.slice(),r:this.r,c:this.c});if(this.U.length>300)this.U.shift();this.R=[];this.chg=true;this.saved=false}
+  key(k){this.count++;this.log.push(k);if(this.log.length>80)this.log.shift();this._k(k)}
+  _k(k){const m=this.mode;if(m==='i'||m==='R')this.ins(k);else if(m==='c')this.cl(k);else if(m==='v'||m==='V')this.vis(k);else this.nrm(k)}
+
+  nrm(k){
+    if(k==='<Esc>'){this.p=[];return}
+    if(!this.p.length){this.msg='';this._w=this.want}
+    this.p.push(k);this.chg=false;this._set=false;
+    const p=this.p.slice();let res;
+    try{res=this.exec(p)}catch(e){console.error(e);res='bad'}
+    if(res==='more')return;
+    this.p=[];
+    if(!this._set)this.want=null;
+    if(res==='bad')return;
+    if(this.chg&&!this.replay&&res!=='nodot'){if(this.mode==='i'||this.mode==='R')this.rec=p;else this.dot=p}
+    if(this.mode==='n')this.clamp();
+  }
+
+  exec(p){
+    let i=0,n='';while(i<p.length&&isD(p[i])&&!(p[i]==='0'&&!n))n+=p[i++];
+    if(i>=p.length)return'more';
+    const has=!!n,N=has?+n:1,k=p[i],rest=p.slice(i+1),L=this.L,line=L[this.r];
+    if(k.length===1&&'dcy<>'.includes(k))return this.opr(k,N,has,rest);
+    switch(k){
+      case 'x':case '<Del>':if(!line.length)return'bad';return this.opC('d',this.off(this.r,this.c),this.off(this.r,Math.min(line.length,this.c+N)));
+      case 'X':if(!this.c)return'bad';return this.opC('d',this.off(this.r,Math.max(0,this.c-N)),this.off(this.r,this.c));
+      case 'D':return this.opr('d',N,has,['$']);
+      case 'C':return this.opr('c',N,has,['$']);
+      case 'Y':return this.opr('y',N,has,['y']);
+      case 's':return this.opr('c',N,has,['l']);
+      case 'S':return this.opr('c',N,has,['c']);
+      case 'p':case 'P':return this.put(k==='P',N);
+      case 'u':this.undo();return;
+      case '<C-r>':this.redo();return;
+      case 'i':this.save();this.mode='i';return;
+      case 'a':this.save();this.mode='i';this.c=Math.min(this.c+1,line.length);return;
+      case 'A':this.save();this.mode='i';this.c=line.length;return;
+      case 'I':{this.save();this.mode='i';const m=line.search(/\S/);this.c=m<0?line.length:m;return}
+      case 'o':case 'O':{this.save();const at=k==='o'?this.r+1:this.r;L.splice(at,0,'');this.r=at;this.c=0;this.mode='i';return}
+      case 'r':{if(!rest.length)return'more';const ch=rest[0];if(ch.length!==1||this.c+N>line.length)return'bad';this.save();L[this.r]=line.slice(0,this.c)+ch.repeat(N)+line.slice(this.c+N);this.c+=N-1;return}
+      case '~':{if(!line.length)return'bad';this.save();const e=Math.min(line.length,this.c+N);L[this.r]=line.slice(0,this.c)+swap(line.slice(this.c,e))+line.slice(e);this.c=Math.min(e,line.length-1);return}
+      case 'J':return this.join(Math.max(2,N));
+      case '.':{if(!this.dot)return'bad';const d=this.dot;this.p=[];this.replay=true;try{for(const x of d)this._k(x)}finally{this.replay=false}return'nodot'}
+      case 'v':case 'V':this.mode=k;this.va=[this.r,this.c];return;
+      case ':':case '/':case '?':this.mode='c';this.ct=k;this.cmd='';return;
+      case 'R':this.save();this.mode='R';return;
+      case 'Z':if(!rest.length)return'more';if(rest[0]==='Z'){this.saved=true;this.quit=true;this.msg='Saved. In real Vim, ZZ also closes the file.';return}return'bad';
+      case '<C-d>':case '<C-u>':this.r=Math.max(0,Math.min(L.length-1,this.r+(k==='<C-d>'?10:-10)*N));this.c=this.nb(this.r);return;
+    }
+    const m=this.motion([k,...rest],N,has,false);
+    if(m==='more')return'more';if(!m)return'bad';
+    this.r=m.r;this.c=m.c;this.want=m.want??m.c;this._set=true;
+  }
+
+  motion(p,N,has,op){
+    const k=p[0],a=p[1],L=this.L,r=this.r,c=this.c,line=L[r],last=L.length-1;
+    const R=(r,c,o)=>Object.assign({r,c},o||{});
+    switch(k){
+      case 'h':case '<Left>':case '<BS>':return R(r,Math.max(0,c-N));
+      case 'l':case '<Right>':case ' ':return R(r,Math.min(c+N,op?line.length:Math.max(0,line.length-1)));
+      case 'j':case '<Down>':case 'k':case '<Up>':{const nr=Math.max(0,Math.min(last,r+(k==='j'||k==='<Down>'?N:-N)));if(nr===r)return null;const w=this._w==null?c:this._w;return R(nr,Math.min(w,Math.max(0,L[nr].length-1)),{lw:true,want:w})}
+      case '0':return R(r,0);
+      case '^':return R(r,this.nb(r));
+      case '$':{const nr=Math.min(last,r+N-1);return R(nr,Math.max(0,L[nr].length-1),{inc:true,want:Infinity})}
+      case 'w':case 'W':case 'b':case 'B':case 'e':case 'E':return this.wmove(k,N,op);
+      case 'g':if(p.length<2)return'more';if(a==='g'){const nr=has?Math.min(N-1,last):0;return R(nr,this.nb(nr),{lw:true})}return null;
+      case 'G':{const nr=has?Math.min(N-1,last):last;return R(nr,this.nb(nr),{lw:true})}
+      case 'f':case 'F':case 't':case 'T':if(p.length<2)return'more';if(a.length!==1)return null;this.lf={k,ch:a};return this.find(k,a,N,false);
+      case ';':case ',':{if(!this.lf)return null;const kk=k===';'?this.lf.k:{f:'F',F:'f',t:'T',T:'t'}[this.lf.k];return this.find(kk,this.lf.ch,N,true)}
+      case '%':{let i=c;while(i<line.length&&!PAIRS.includes(line[i]))i++;if(i>=line.length)return null;const o=this.match(this.off(r,i));if(o<0)return null;const[mr,mc]=this.pos(o);return R(mr,mc,{inc:true})}
+      case 'n':case 'N':{if(!this.srch){this.msg='E35: No previous regular expression';return null}const d=this.srch.dir*(k==='n'?1:-1);this.hl=true;const m=this.findm(d,N);return m?R(m[0],m[1]):null}
+      case '*':case '#':{let s=c;while(s<line.length&&cls(line[s])!==1)s++;if(s>=line.length)return null;let e=s;while(s>0&&cls(line[s-1])===1)s--;while(e<line.length&&cls(line[e])===1)e++;this.srch={pat:'\\<'+line.slice(s,e)+'\\>',dir:k==='*'?1:-1};this.hl=true;const m=this.findm(this.srch.dir,N);return m?R(m[0],m[1]):null}
+      case '{':case '}':{let nr=r;const d=k==='}'?1:-1;for(let n=0;n<N;n++){nr+=d;while(nr>0&&nr<last&&L[nr].trim()!=='')nr+=d}nr=Math.max(0,Math.min(last,nr));return R(nr,k==='}'&&nr===last&&L[nr].trim()?Math.max(0,L[nr].length-1):0)}
+    }
+    return null;
+  }
+
+  wmove(k,N,op){
+    const s=this.flat,C=k===k.toUpperCase()?bcls:cls,lo=k.toLowerCase(),end=s.length;let o=this.off(this.r,this.c);
+    for(let n=0;n<N;n++){
+      if(lo==='w'){const k0=C(s[o]);if(k0)while(o<end&&C(s[o])===k0)o++;while(o<end&&C(s[o])===0){if(s[o]==='\n'&&s[o+1]==='\n'){o++;break}o++}}
+      else if(lo==='e'){o++;while(o<end&&C(s[o])===0)o++;const k0=C(s[o]);while(o+1<end&&C(s[o+1])===k0)o++}
+      else{o--;while(o>0&&C(s[o])===0)o--;if(o<0)o=0;const k0=C(s[o]);while(o>0&&C(s[o-1])===k0)o--}
+    }
+    if(o>=end)o=op&&lo==='w'?end:Math.max(0,end-1);
+    const[r,c]=this.pos(o);return{r,c,inc:lo==='e'};
+  }
+
+  find(k,ch,N,rep){
+    const line=this.L[this.r];let p=this.c;
+    for(let n=0;n<N;n++){
+      if(k==='f'||k==='t'){const from=p+1+(k==='t'&&rep&&n===0?1:0);p=line.indexOf(ch,from);if(p<0)return null;if(k==='t'&&n<N-1)continue}
+      else{const from=p-1-(k==='T'&&rep&&n===0?1:0);if(from<0)return null;p=line.lastIndexOf(ch,from);if(p<0)return null}
+    }
+    if(k==='t')p--;if(k==='T')p++;
+    return{r:this.r,c:p,inc:k==='f'||k==='t'};
+  }
+
+  match(o){const f=this.flat,ch=f[o],ix=PAIRS.indexOf(ch);if(ix<0)return-1;const mate=PAIRS[ix^1],st=ix%2?-1:1;let d=0;for(let i=o+st;i>=0&&i<f.length;i+=st){if(f[i]===ch)d++;else if(f[i]===mate){if(!d)return i;d--}}return-1}
+
+  findm(d,N=1){
+    const s=this.srch;if(!s)return null;const f=this.flat,re=this.rx(s.pat,'g'),os=[];let m;
+    while((m=re.exec(f))){if(!m[0].length){re.lastIndex++;continue}os.push(m.index)}
+    if(!os.length){this.msg='E486: Pattern not found: '+s.pat;return null}
+    let o=this.off(this.r,this.c),wrap='';
+    for(let n=0;n<N;n++){let nx=d>0?os.find(x=>x>o):[...os].reverse().find(x=>x<o);if(nx===undefined){nx=d>0?os[0]:os[os.length-1];wrap=d>0?'search hit BOTTOM, continuing at TOP':'search hit TOP, continuing at BOTTOM'}o=nx}
+    this.msg=wrap||((d>0?'/':'?')+s.pat);return this.pos(o);
+  }
+  rx(pat,g){const src=pat.replace(/\\<|\\>/g,'\\b');try{return new RegExp(src,g)}catch(e){return new RegExp(pat.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),g)}}
+
+  tobj(m,ch){
+    const r=this.r,line=this.L[r],c=this.c,base=this.off(r,0);
+    if(ch==='w'||ch==='W'){
+      if(!line.length)return null;const C=ch==='W'?bcls:cls,k=C(line[c]);let s=c,e=c+1;
+      while(s>0&&C(line[s-1])===k)s--;while(e<line.length&&C(line[e])===k)e++;
+      if(m==='a'){if(k){let e2=e;while(e2<line.length&&C(line[e2])===0)e2++;if(e2>e)e=e2;else while(s>0&&C(line[s-1])===0)s--}else if(e<line.length){const k2=C(line[e]);while(e<line.length&&C(line[e])===k2)e++}}
+      return{s:base+s,e:base+e};
+    }
+    if('"\'`'.includes(ch)){
+      const ps=[];for(let i=0;i<line.length;i++)if(line[i]===ch&&line[i-1]!=='\\')ps.push(i);
+      let a=-1,b=-1;for(let i=0;i+1<ps.length;i+=2)if(ps[i]<=c&&c<=ps[i+1]){a=ps[i];b=ps[i+1];break}
+      if(a<0)for(let i=0;i+1<ps.length;i+=2)if(ps[i]>c){a=ps[i];b=ps[i+1];break}
+      if(a<0)return null;return m==='i'?{s:base+a+1,e:base+b}:{s:base+a,e:base+b+1};
+    }
+    const pr={'(':'()',')':'()',b:'()','[':'[]',']':'[]','{':'{}','}':'{}',B:'{}','<':'<>','>':'<>'}[ch];if(!pr)return null;
+    const f=this.flat,o=this.off(r,c);let op=-1,cl=-1,d=0;
+    if(f[o]===pr[0])op=o;else for(let i=o-1;i>=0;i--){if(f[i]===pr[1])d++;else if(f[i]===pr[0]){if(!d){op=i;break}d--}}
+    if(op<0)return null;d=0;
+    for(let i=op+1;i<f.length;i++){if(f[i]===pr[0])d++;else if(f[i]===pr[1]){if(!d){cl=i;break}d--}}
+    if(cl<0)return null;
+    if(m==='a')return{s:op,e:cl+1};
+    let s=op+1;
+    if(f[s]==='\n'){const r1=this.pos(op)[0],[r2,c2]=this.pos(cl);if(/^\s*$/.test(this.L[r2].slice(0,c2))&&r2-1>=r1+1)return{lw:true,r1:r1+1,r2:r2-1};s++}
+    return{s,e:cl};
+  }
+
+  opr(op,N,has,rest){
+    let i=0,n='';while(i<rest.length&&isD(rest[i])&&!(rest[i]==='0'&&!n))n+=rest[i++];
+    if(i>=rest.length)return'more';
+    const M=N*(n?+n:1),H=has||!!n,m=rest[i],mr=rest.slice(i),line=this.L[this.r];
+    if(m===op&&mr.length===1)return this.opL(op,this.r,Math.min(this.L.length-1,this.r+M-1));
+    if(m==='i'||m==='a'){if(mr.length<2)return'more';const t=this.tobj(m,mr[1]);if(!t)return'bad';return t.lw?this.opL(op,t.r1,t.r2):this.opC(op,t.s,t.e)}
+    let mv;
+    if(op==='c'&&(m==='w'||m==='W')&&cls(line[this.c])!==0){
+      const C=m==='W'?bcls:cls;
+      mv=M===1&&C(line[this.c+1])!==C(line[this.c])?{r:this.r,c:this.c,inc:true}:this.motion([m==='w'?'e':'E'],M,H,true);
+    }else mv=this.motion(mr,M,H,true);
+    if(mv==='more')return'more';if(!mv)return'bad';
+    if(mv.lw||op==='>'||op==='<')return this.opL(op,Math.min(this.r,mv.r),Math.max(this.r,mv.r));
+    const a=this.off(this.r,this.c);let b=this.off(mv.r,mv.c);
+    if((m==='w'||m==='W')&&op!=='c'&&mv.r>this.r)b=this.off(this.r,line.length);
+    let s=Math.min(a,b),e=Math.max(a,b);
+    if(mv.inc){const er=this.pos(e)[0];e=Math.min(e+1,this.off(er,this.L[er].length))}
+    return this.opC(op,s,e);
+  }
+
+  opC(op,s,e){
+    const f=this.flat,t=f.slice(s,e);
+    if(op==='y'){this.reg={t,lw:false};this.go(s);return}
+    if(op==='>'||op==='<')return this.opL(op,this.pos(s)[0],this.pos(Math.max(s,e-1))[0]);
+    if(op==='~'||op==='u'||op==='U'){this.save();const x=op==='u'?t.toLowerCase():op==='U'?t.toUpperCase():swap(t);this.setFlat(f.slice(0,s)+x+f.slice(e));this.go(s);return}
+    this.save();this.reg={t,lw:false};this.setFlat(f.slice(0,s)+f.slice(e));this.go(s);
+    if(op==='c')this.mode='i';
+  }
+
+  opL(op,r1,r2){
+    const L=this.L;r2=Math.min(r2,L.length-1);const t=L.slice(r1,r2+1).join('\n');
+    if(op==='y'){this.reg={t,lw:true};if(r1<this.r)this.r=r1;this.msg=r2>r1?(r2-r1+1)+' lines yanked':'';return}
+    if(op==='>'||op==='<'){this.save();for(let i=r1;i<=r2;i++)L[i]=op==='>'?(L[i]?' '.repeat(SW)+L[i]:L[i]):L[i].replace(new RegExp('^ {1,'+SW+'}'),'');this.r=r1;this.c=this.nb(r1);return}
+    this.save();this.reg={t,lw:true};
+    if(op==='c'){L.splice(r1,r2-r1+1,'');this.r=r1;this.c=0;this.mode='i';return}
+    L.splice(r1,r2-r1+1);if(!L.length)L.push('');this.r=Math.min(r1,L.length-1);this.c=this.nb(this.r);
+    if(r2-r1>=2)this.msg=(r2-r1+1)+' fewer lines';
+  }
+
+  put(before,N){
+    const{t,lw}=this.reg;if(!t&&!lw)return'bad';this.save();
+    if(lw){const ls=Array(N).fill(t).join('\n').split('\n'),at=before?this.r:this.r+1;this.L.splice(at,0,...ls);this.r=at;this.c=this.nb(at);return}
+    const line=this.L[this.r],at=before?this.c:Math.min(line.length,this.c+1),o=this.off(this.r,at),f=this.flat,x=t.repeat(N);
+    this.setFlat(f.slice(0,o)+x+f.slice(o));this.go(o+x.length-1);
+  }
+  join(n){
+    const L=this.L;if(this.r>=L.length-1)return'bad';this.save();
+    for(let k=1;k<n&&this.r<L.length-1;k++){const a=L[this.r].replace(/\s+$/,''),b=L[this.r+1].replace(/^\s+/,''),sep=a&&b&&b[0]!==')'?' ':'';L.splice(this.r,2,a+sep+b);this.c=a.length}
+  }
+  undo(){if(!this.U.length){this.msg='Already at oldest change';return}this.R.push({L:this.L.slice(),r:this.r,c:this.c});const s=this.U.pop();this.L=s.L;this.r=s.r;this.c=s.c}
+  redo(){if(!this.R.length){this.msg='Already at newest change';return}this.U.push({L:this.L.slice(),r:this.r,c:this.c});const s=this.R.pop();this.L=s.L;this.r=s.r;this.c=s.c}
+
+  ins(k){
+    if(this.rec&&!this.replay)this.rec.push(k);
+    const L=this.L,line=L[this.r],c=this.c;
+    if(k==='<Esc>'){this.mode='n';this.c=Math.max(0,c-1);if(this.rec&&!this.replay)this.dot=this.rec;this.rec=null;this.clamp();return}
+    if(k==='<CR>'){if(this.mode==='R'){this.r=Math.min(this.r+1,L.length-1);this.c=0;return}L.splice(this.r,1,line.slice(0,c),line.slice(c));this.r++;this.c=0;return}
+    if(k==='<BS>'){if(c>0){if(this.mode==='R'){this.c--;return}L[this.r]=line.slice(0,c-1)+line.slice(c);this.c--}else if(this.r>0&&this.mode==='i'){const p=L[this.r-1];L.splice(this.r-1,2,p+line);this.r--;this.c=p.length}return}
+    if(k==='<Del>'){L[this.r]=line.slice(0,c)+line.slice(c+1);return}
+    if(k==='<C-w>'){const m=line.slice(0,c).match(/(\w+|[^\w\s]+)?\s*$/),n=m?m[0].length:0;L[this.r]=line.slice(0,c-n)+line.slice(c);this.c-=n;return}
+    if(k==='<Left>'){this.c=Math.max(0,c-1);return}if(k==='<Right>'){this.c=Math.min(line.length,c+1);return}
+    if(k==='<Up>'||k==='<Down>'){this.r=Math.max(0,Math.min(L.length-1,this.r+(k==='<Up>'?-1:1)));this.c=Math.min(c,L[this.r].length);return}
+    if(k==='<Tab>')k=' '.repeat(SW);else if(k.length!==1)return;
+    if(this.mode==='R'&&c<line.length)L[this.r]=line.slice(0,c)+k+line.slice(c+k.length);else L[this.r]=line.slice(0,c)+k+line.slice(c);
+    this.c+=k.length;
+  }
+
+  cl(k){
+    if(k==='<Esc>'){this.mode='n';return}
+    if(k==='<BS>'){if(!this.cmd){this.mode='n';return}this.cmd=this.cmd.slice(0,-1);return}
+    if(k==='<CR>'){const c=this.cmd,t=this.ct;this.mode='n';if(t===':')this.ex(c);else this.dosearch(c,t==='/'?1:-1);this.clamp();this.want=null;return}
+    if(k.length===1)this.cmd+=k;
+  }
+  dosearch(pat,dir){if(!pat){if(!this.srch){this.msg='E35: No previous regular expression';return}pat=this.srch.pat}this.srch={pat,dir};this.hl=true;const m=this.findm(dir,1);if(m)[this.r,this.c]=m}
+
+  ex(c){
+    c=c.trim();if(!c)return;let m;
+    if(/^\d+$/.test(c)){this.r=Math.max(0,Math.min(+c,this.L.length)-1);this.c=this.nb(this.r);return}
+    if(c==='$'){this.r=this.L.length-1;this.c=this.nb(this.r);return}
+    if(/^w!?$/.test(c)){this.saved=true;this.msg='"practice.txt" '+this.L.length+'L written';return}
+    if(/^(wq|x)!?$/.test(c)){this.saved=true;this.quit=true;this.msg='Written. In real Vim this would also close the file.';return}
+    if(/^q!?$/.test(c)){if(c==='q'&&this.U.length&&!this.saved){this.msg='E37: No write since last change (add ! to override)';return}this.quit=true;this.msg=c==='q!'?'Changes discarded. In real Vim, :q! closes without saving.':'In real Vim this would close the file.';return}
+    if((m=c.match(/^se(?:t)?\s+(\w+)$/))){const o=m[1],T={nu:['number',1],number:['number',1],nonu:['number',0],nonumber:['number',0],rnu:['rnu',1],relativenumber:['rnu',1],nornu:['rnu',0],norelativenumber:['rnu',0],hls:['hl',1],hlsearch:['hl',1],nohls:['hl',0],nohlsearch:['hl',0]}[o];if(T)this[T[0]]=!!T[1];else this.msg='E518: Unknown option: '+o;return}
+    if(/^noh(l|ls|lsearch)?$/.test(c)){this.hl=false;return}
+    if(c==='e!'){this.save();this.L=this.orig.split('\n');this.r=0;this.c=0;this.msg='Reloaded the original text';return}
+    if(/^h(elp)?\b/.test(c)){this.msg='See the Cheat sheet tab for the command list';return}
+    let rest=c,r1=this.r,r2=this.r,ranged=false;const last=this.L.length-1;
+    if(rest[0]==='%'){r1=0;r2=last;rest=rest.slice(1);ranged=true}
+    else if((m=rest.match(/^(\d+|\.|\$)(?:,(\d+|\.|\$))?/))){const v=x=>x==='.'?this.r:x==='$'?last:+x-1;r1=v(m[1]);r2=m[2]?v(m[2]):r1;rest=rest.slice(m[0].length);ranged=true}
+    if(r1>r2)[r1,r2]=[r2,r1];r1=Math.max(0,r1);r2=Math.min(last,r2);
+    if(rest==='s'||rest.startsWith('s/')){
+      const parts=rest.slice(2).split(/(?<!\\)\//),pat=(parts[0]||(this.srch&&this.srch.pat)||'').replace(/\\\//g,'/'),fl=parts[2]||'';
+      if(!pat){this.msg='E35: No previous regular expression';return}
+      const rep=(parts[1]||'').replace(/\\\//g,'/').replace(/\$/g,'$$$$').replace(/\\(\d)/g,'$$$1').replace(/(^|[^\\])&/g,'$1$$&').replace(/\\&/g,'&');
+      const gi=(fl.includes('i')?'i':''),re=this.rx(pat,(fl.includes('g')?'g':'')+gi),cnt=this.rx(pat,'g'+gi);
+      const L2=this.L.slice();let n=0,lines=0,lr=-1;
+      for(let i=r1;i<=r2;i++){const k=(L2[i].match(cnt)||[]).length;if(!k)continue;n+=fl.includes('g')?k:1;lines++;lr=i;L2[i]=L2[i].replace(re,rep)}
+      if(!n){this.msg='E486: Pattern not found: '+pat;return}
+      this.save();this.L=L2;this.r=lr;this.c=this.nb(lr);this.srch={pat,dir:1};
+      this.msg=n+' substitution'+(n>1?'s':'')+' on '+lines+' line'+(lines>1?'s':'');return;
+    }
+    if(rest==='d'){this.opL('d',r1,r2);return}
+    if(rest==='y'){this.opL('y',r1,r2);return}
+    if(rest===''&&ranged){this.r=r2;this.c=this.nb(r2);return}
+    this.msg='E492: Not an editor command: '+c;
+  }
+
+  vis(k){
+    if(!this.p.length){if(k==='<Esc>'||k===this.mode){this.mode='n';this.clamp();return}if(k==='v'||k==='V'){this.mode=k;return}}
+    if(k==='<Esc>'){this.p=[];return}
+    if(!this.p.length)this._w=this.want;
+    this.p.push(k);const p=this.p.slice();
+    let i=0,n='';while(i<p.length&&isD(p[i])&&!(p[i]==='0'&&!n))n+=p[i++];if(i>=p.length)return;
+    const kk=p[i],rest=p.slice(i+1);
+    if(p.length===1&&kk.length===1&&'dxyc><~uUJDXYCSR'.includes(kk)){this.p=[];return this.vop(kk)}
+    if(p.length===1&&kk==='o'){this.p=[];const a=this.va;this.va=[this.r,this.c];[this.r,this.c]=a;return}
+    if(kk==='i'||kk==='a'){if(!rest.length)return;this.p=[];const t=this.tobj(kk,rest[0]);if(t&&!t.lw&&t.e>t.s){this.va=this.pos(t.s);this.go(t.e-1)}return}
+    if(kk===':'){this.p=[];this.mode='n';this.msg='Visual-mode : ranges are not supported in this trainer';return}
+    const m=this.motion(p.slice(i),n?+n:1,!!n,false);if(m==='more')return;this.p=[];if(!m)return;
+    this.r=m.r;this.c=m.c;this.want=m.want??m.c;
+  }
+  vop(k){
+    const[ar,ac]=this.va,lw=this.mode==='V'||'DXYCSR'.includes(k);this.mode='n';
+    if(lw){
+      const r1=Math.min(ar,this.r),r2=Math.max(ar,this.r),op={d:'d',x:'d',D:'d',X:'d',y:'y',Y:'y',c:'c',C:'c',S:'c',R:'c','>':'>','<':'<'}[k];
+      if(op)this.opL(op,r1,r2);else if(k==='J'){this.r=r1;this.join(Math.max(2,r2-r1+1))}else this.opC(k,this.off(r1,0),this.off(r2,this.L[r2].length));
+    }else{
+      const a=this.off(ar,ac),b=this.off(this.r,this.c),s=Math.min(a,b),e=Math.min(Math.max(a,b)+1,this.flat.length);
+      if(k==='J'){this.r=Math.min(ar,this.r);this.join(Math.max(2,Math.abs(ar-this.r)+1))}
+      else this.opC({d:'d',x:'d',y:'y',c:'c','>':'>','<':'<','~':'~',u:'u',U:'U'}[k],s,e);
+    }
+    if(this.mode==='n')this.clamp();
+  }
+}
+
+const LESSONS=[
+{id:'modes',title:'Modes: Insert and Normal',intro:'Vim starts in <b>Normal mode</b>, where every key is a command rather than text. Press <kbd>i</kbd> to enter <b>Insert mode</b> and type; press <kbd>Esc</kbd> to go back. Expert Vim users spend most of their time in Normal mode, dipping into Insert mode only to type new text.',
+ keys:[['i','insert before cursor'],['Esc','back to Normal'],[':w','save'],[':q','quit'],[':wq','save and quit'],[':q!','quit without saving']],
+ ex:[{t:'The cursor is on "fox". Press i, type "brown " (with the space), then press Esc.',s:'The quick fox jumps.',at:[0,10],goal:{text:'The quick brown fox jumps.'},sol:'ibrown <Esc>'},
+     {t:'The word "Vim" is missing. The cursor is on "is": insert "Vim " before it.',s:'Learning is fun.',at:[0,9],goal:{text:'Learning Vim is fun.'},sol:'iVim <Esc>'},
+     {t:'Save the file: type :w and press Enter.',s:'Commands that start with : run on the command line at the bottom.',goal:{saved:true},sol:':w<CR>'}]},
+{id:'hjkl',title:'Move with h j k l',intro:'In Normal mode, <kbd>h</kbd> <kbd>j</kbd> <kbd>k</kbd> <kbd>l</kbd> move left, down, up and right without leaving the home row. Type a number first to repeat a command: <kbd>4j</kbd> moves down four lines. Arrow keys work too, but counts make hjkl faster.',
+ keys:[['h','left'],['j','down'],['k','up'],['l','right'],['5l','count prefix']],
+ ex:[{t:'Move the cursor onto the X.',s:'start here\n..........\n.....X....',goal:{cur:[2,5]},sol:'jj5l'},
+     {t:'Use a count: jump down to the line that says "here" with 6j.',s:'one\ntwo\nthree\nfour\nfive\nsix\nhere\neight',goal:{cur:[6,0]},sol:'6j'},
+     {t:'Go up and across to the O.',s:'.......O..\n..........\n..........\nstart.....',at:[3,0],goal:{cur:[0,7]},sol:'3k7l'}]},
+{id:'words',title:'Word motions: w b e',intro:'<kbd>w</kbd> jumps to the start of the next word, <kbd>b</kbd> back to the start of a word, <kbd>e</kbd> to the end of a word. The capitals <kbd>W</kbd> <kbd>B</kbd> <kbd>E</kbd> treat everything between spaces as one WORD, so they skip over punctuation.',
+ keys:[['w','next word'],['b','back a word'],['e','end of word'],['W B E','by WORD']],
+ ex:[{t:'Jump to the start of "target" using w (try 4w).',s:'move along to the target word',goal:{cur:[0,18]},sol:'4w'},
+     {t:'Land on the last letter of "example" using e.',s:'an example sentence',goal:{cur:[0,9]},sol:'2e'},
+     {t:'Go back to the start of "quick" with b.',s:'the quick brown fox',at:[0,18],goal:{cur:[0,4]},sol:'3b'},
+     {t:'Use W to hop over the punctuation and reach "end".',s:'foo.bar(baz) x-y end',goal:{cur:[0,17]},sol:'2W'}]},
+{id:'lines',title:'Line jumps: 0 ^ $ gg G',intro:'<kbd>0</kbd> goes to the first column, <kbd>^</kbd> to the first non-blank character and <kbd>$</kbd> to the end of the line. <kbd>gg</kbd> jumps to the first line, <kbd>G</kbd> to the last, and <kbd>5G</kbd> (or <kbd>:5</kbd>) to line 5.',
+ keys:[['0','column 1'],['^','first non-blank'],['$','end of line'],['gg','first line'],['G','last line'],['5G','line 5']],
+ ex:[{t:'Go to the end of the line with $.',s:'    indented line of text;',at:[0,8],goal:{cur:[0,25]},sol:'$'},
+     {t:'Now go to the first non-blank character with ^.',s:'    indented line of text;',at:[0,20],goal:{cur:[0,4]},sol:'^'},
+     {t:'Jump to the last line with G.',s:'line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8',goal:{cur:[7,0]},sol:'G'},
+     {t:'Jump straight to line 5 with 5G.',s:'line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8',at:[7,0],goal:{cur:[4,0]},sol:'5G'}]},
+{id:'insert',title:'More ways into Insert mode',intro:'<kbd>a</kbd> appends after the cursor, <kbd>A</kbd> appends at the end of the line and <kbd>I</kbd> inserts at its start. <kbd>o</kbd> opens a new line below and <kbd>O</kbd> one above. Picking the right one saves you moving first.',
+ keys:[['a','append'],['A','append at end'],['I','insert at start'],['o','line below'],['O','line above']],
+ ex:[{t:'Add the missing semicolon at the end with A.',s:'let total = price * qty',goal:{text:'let total = price * qty;'},sol:'A;<Esc>'},
+     {t:'Add a line "two" between "one" and "three" with o.',s:'one\nthree',goal:{text:'one\ntwo\nthree'},sol:'otwo<Esc>'},
+     {t:'Add "- " to the start of the line with I.',s:'buy milk',at:[0,5],goal:{text:'- buy milk'},sol:'I- <Esc>'},
+     {t:'Add a title line "# Notes" above with O.',s:'first note',goal:{text:'# Notes\nfirst note'},sol:'O# Notes<Esc>'}]},
+{id:'delete',title:'Deleting: x, dw, dd, D',intro:'<kbd>x</kbd> deletes the character under the cursor. <kbd>d</kbd> is an <b>operator</b>: follow it with a motion, as in <kbd>dw</kbd> (to the next word) or <kbd>d$</kbd> (to the end of the line). Double it, <kbd>dd</kbd>, to delete a whole line. <kbd>D</kbd> is short for <kbd>d$</kbd>.',
+ keys:[['x','delete char'],['dw','delete word'],['de','to end of word'],['dd','delete line'],['3dd','three lines'],['D','to end of line']],
+ ex:[{t:'Remove the extra letters so it reads "The cow".',s:'Thhe ccow',at:[0,1],goal:{text:'The cow'},sol:'xwx'},
+     {t:'Delete the repeated word with dw.',s:'this is is a test',at:[0,5],goal:{text:'this is a test'},sol:'dw'},
+     {t:'Delete the two lines marked DELETE with dd.',s:'keep\nDELETE\nkeep\nDELETE\nkeep',goal:{text:'keep\nkeep\nkeep'},sol:'jddjdd'},
+     {t:'The cursor is just after "stop". Delete the rest of the line with D.',s:'Read until stop and ignore this',at:[0,15],goal:{text:'Read until stop'},sol:'D'}]},
+{id:'undo',title:'Undo, redo and repeat',intro:'<kbd>u</kbd> undoes the last change and <kbd>Ctrl-r</kbd> redoes it. The dot, <kbd>.</kbd>, repeats your last change. Make an edit once, move somewhere else, press <kbd>.</kbd> and it happens again.',
+ keys:[['u','undo'],['Ctrl-r','redo'],['.','repeat last change']],
+ ex:[{t:'Someone deleted the "bravo" line. Bring it back with u.',s:'alpha\nbravo\ncharlie',pre:'jdd',goal:{text:'alpha\nbravo\ncharlie'},sol:'u'},
+     {t:'Delete the first "x " with dw. Then jump to the next x with w and press . to repeat. Do it once more.',s:'x a x b x c',goal:{text:'a b c'},sol:'dww.w.'},
+     {t:'End every line with a semicolon: A;<Esc> on the first, then j and . for the others.',s:'a = 1\nb = 2\nc = 3',goal:{text:'a = 1;\nb = 2;\nc = 3;'},sol:'A;<Esc>j.j.'}]},
+{id:'change',title:'Change: c, r and s',intro:'<kbd>c</kbd> works like <kbd>d</kbd>, then drops you into Insert mode so you can type the replacement. <kbd>cw</kbd> changes a word, <kbd>cc</kbd> the whole line and <kbd>C</kbd> to the end of the line. <kbd>r</kbd> replaces a single character and stays in Normal mode.',
+ keys:[['cw','change word'],['cc','change line'],['C','change to end'],['r','replace char'],['s','substitute char']],
+ ex:[{t:'Change "Emacs" to "Vim" with cw.',s:'I love Emacs',at:[0,7],goal:{text:'I love Vim'},sol:'cwVim<Esc>'},
+     {t:'Fix the typo with r: "bat" should be "cat".',s:'The bat sat on the mat.',at:[0,4],goal:{text:'The cat sat on the mat.'},sol:'rc'},
+     {t:'Replace the whole line with "done" using cc.',s:'TODO: write tests',at:[0,6],goal:{text:'done'},sol:'ccdone<Esc>'},
+     {t:'Change everything from "blue" onwards into "green." using C.',s:'The sky is blue today',at:[0,11],goal:{text:'The sky is green.'},sol:'Cgreen.<Esc>'}]},
+{id:'find',title:'Find on a line: f t ; ,',intro:'<kbd>f</kbd> plus a character jumps to the next occurrence of that character on the line; <kbd>t</kbd> stops just before it. <kbd>F</kbd> and <kbd>T</kbd> search backwards. <kbd>;</kbd> repeats the find and <kbd>,</kbd> repeats it in reverse. They pair well with operators: <kbd>dt,</kbd> deletes up to a comma.',
+ keys:[['f(','to next ('],['t,','until next ,'],['F T','backwards'],[';','repeat'],[',','repeat reversed']],
+ ex:[{t:'Jump to the "(" with f(.',s:'print("hello world")',goal:{cur:[0,5]},sol:'f('},
+     {t:'Reach the third comma: f, then ; twice (or 3f,).',s:'a, b, c, d, e',goal:{cur:[0,7]},sol:'3f,'},
+     {t:'Delete everything up to, but not including, the comma with dt,.',s:'remove this part, keep this',goal:{text:', keep this'},sol:'dt,'},
+     {t:'Change "red" to "blue", stopping at the semicolon, with ct;.',s:'color: red;',at:[0,7],goal:{text:'color: blue;'},sol:'ct;blue<Esc>'}]},
+{id:'yank',title:'Copy and paste: y and p',intro:'<kbd>y</kbd> (yank) copies using the same motions as <kbd>d</kbd>: <kbd>yw</kbd>, <kbd>y$</kbd>, or <kbd>yy</kbd> for a line. <kbd>p</kbd> puts the text after the cursor (or below, for whole lines) and <kbd>P</kbd> before it. Deleted text is stored too, so <kbd>dd</kbd> then <kbd>p</kbd> moves a line.',
+ keys:[['yy','yank line'],['yw','yank word'],['p','put after'],['P','put before'],['ddp','swap lines']],
+ ex:[{t:'Duplicate the line with yy then p.',s:'echo "hi"',goal:{text:'echo "hi"\necho "hi"'},sol:'yyp'},
+     {t:'Swap the two lines with ddp.',s:'second\nfirst',goal:{text:'first\nsecond'},sol:'ddp'},
+     {t:'Make it say "hello hello world": yank with yw, move with w, put before with P.',s:'hello world',goal:{text:'hello hello world'},sol:'ywwP'},
+     {t:'Copy all three lines with 3yy, jump to the last line with G, and put them below with p.',s:'a\nb\nc',goal:{text:'a\nb\nc\na\nb\nc'},sol:'3yyGp'}]},
+{id:'visual',title:'Visual mode',intro:'<kbd>v</kbd> starts selecting characters and <kbd>V</kbd> selects whole lines. Move to grow the selection, then press an operator: <kbd>d</kbd> deletes, <kbd>y</kbd> yanks, <kbd>c</kbd> changes, <kbd>&gt;</kbd> indents, <kbd>U</kbd> uppercases. <kbd>Esc</kbd> cancels.',
+ keys:[['v','select chars'],['V','select lines'],['o','other end'],['d y c','operate'],['> <','indent'],['U u','case']],
+ ex:[{t:'Select the two "drop" lines with V and j, then delete them with d.',s:'keep\ndrop\ndrop\nkeep',at:[1,0],goal:{text:'keep\nkeep'},sol:'Vjd'},
+     {t:'Indent the two body lines: Vj then >.',s:'if (ok) {\nsay("yes");\ngo();\n}',at:[1,0],goal:{text:'if (ok) {\n    say("yes");\n    go();\n}'},sol:'Vj>'},
+     {t:'Select "very " (with its space) using v then 4l, and delete it with d.',s:'a very very long day',at:[0,2],goal:{text:'a very long day'},sol:'v4ld'},
+     {t:'Uppercase "loud": select it with ve, then press U.',s:'say it loud',at:[0,7],goal:{text:'say it LOUD'},sol:'veU'}]},
+{id:'objects',title:'Text objects',intro:'After an operator, <kbd>i</kbd> means "inside" and <kbd>a</kbd> means "around". The cursor can be anywhere in the object. <kbd>ciw</kbd> changes the word under the cursor, <kbd>ci"</kbd> the text inside quotes, <kbd>di(</kbd> everything inside parentheses, and <kbd>da(</kbd> takes the parentheses too.',
+ keys:[['iw aw','word'],['i" a"','quotes'],['i( a(','parentheses'],['i{ a{','braces'],['i[ a[','brackets']],
+ ex:[{t:'The cursor is mid-word. Replace "wrong" with "right" using ciw.',s:'this is wrong here',at:[0,10],goal:{text:'this is right here'},sol:'ciwright<Esc>'},
+     {t:'Change the text inside the quotes to Hi using ci" (Vim looks ahead for the quotes).',s:'msg = "Hello there"',goal:{text:'msg = "Hi"'},sol:'ci"Hi<Esc>'},
+     {t:'Delete the arguments inside the parentheses with di(.',s:'call(a, b, c)',at:[0,7],goal:{text:'call()'},sol:'di('},
+     {t:'Delete "really" and its space with daw.',s:'it is really fine',at:[0,8],goal:{text:'it is fine'},sol:'daw'},
+     {t:'Empty the function body with di{.',s:'function f() {\n  return 42;\n}',at:[1,4],goal:{text:'function f() {\n}'},sol:'di{'}]},
+{id:'search',title:'Search: / ? n N *',intro:'<kbd>/</kbd> followed by text and Enter searches forward; <kbd>?</kbd> searches backward. <kbd>n</kbd> jumps to the next match and <kbd>N</kbd> to the previous one. <kbd>*</kbd> searches for the word under the cursor. Matches stay highlighted until <kbd>:noh</kbd>.',
+ keys:[['/text','search forward'],['?text','search back'],['n','next'],['N','previous'],['*','word under cursor']],
+ ex:[{t:'Find "needle" with /needle and Enter.',s:'hay hay hay\nhay hay\nhay needle hay\nhay',goal:{cur:[2,4]},sol:'/needle<CR>'},
+     {t:'Get to the last TODO: search with /TODO, then press n.',s:'TODO one\ndone\nTODO two\nTODO three',goal:{cur:[3,0]},sol:'/TODO<CR>n'},
+     {t:'The cursor is on "count". Press * to jump to its next use.',s:'let count = 0;\nwhile (x) {\n  count++;\n}',at:[0,4],goal:{cur:[2,2]},sol:'*'}]},
+{id:'subst',title:'Substitute: :s and :%s',intro:'<kbd>:s/old/new/</kbd> replaces the first match on the current line; add <kbd>g</kbd> to replace every match on the line. Put <kbd>%</kbd> in front, <kbd>:%s/old/new/g</kbd>, to cover the whole file, or a range like <kbd>:2,5s</kbd> for some lines. (Real Vim also has a <kbd>c</kbd> flag to confirm each change.)',
+ keys:[[':s/a/b/','first on line'],[':s/a/b/g','all on line'],[':%s/a/b/g','whole file'],[':2,5s/a/b/g','lines 2 to 5']],
+ ex:[{t:'Replace "cat" with "dog" on this line: :s/cat/dog/ then Enter.',s:'the cat sat',goal:{text:'the dog sat'},sol:':s/cat/dog/<CR>'},
+     {t:'Replace every "foo" in the file with "bar" using :%s/foo/bar/g.',s:'foo = 1\nprint(foo)\nfoo += foo',goal:{text:'bar = 1\nprint(bar)\nbar += bar'},sol:':%s/foo/bar/g<CR>'},
+     {t:'Replace x with y on lines 2 and 3 only: :2,3s/x/y/g.',s:'x\nx x\nx\nx',goal:{text:'x\ny y\ny\nx'},sol:':2,3s/x/y/g<CR>'}]},
+{id:'join',title:'Join, case and indent',intro:'<kbd>J</kbd> joins the next line onto this one with a space. <kbd>~</kbd> flips the case of the character under the cursor and moves right. <kbd>&gt;&gt;</kbd> indents a line and <kbd>&lt;&lt;</kbd> removes one level of indent (4 spaces in this trainer).',
+ keys:[['J','join lines'],['~','toggle case'],['>>','indent'],['<<','unindent']],
+ ex:[{t:'Join the three lines into one with 3J (or J twice).',s:'one\ntwo\nthree',goal:{text:'one two three'},sol:'3J'},
+     {t:'Capitalize "vim" with ~ three times (or 3~).',s:'i use vim',at:[0,6],goal:{text:'i use VIM'},sol:'3~'},
+     {t:'Indent the second line with >>.',s:'list:\nitem',at:[1,0],goal:{text:'list:\n    item'},sol:'>>'},
+     {t:'Remove one level of indent with <<.',s:'        too far',at:[0,8],goal:{text:'    too far'},sol:'<<'}]},
+{id:'final',title:'Final challenges',intro:'Real edits that combine everything. Each one has a short solution; try to match par, the keystroke count of that solution.',
+ keys:[],
+ ex:[{t:'Rename the variable "tmp" to "total" everywhere.',s:'let tmp = 0;\nfor (const n of nums) tmp += n;\nreturn tmp;',goal:{text:'let total = 0;\nfor (const n of nums) total += n;\nreturn total;'},sol:':%s/tmp/total/g<CR>'},
+     {t:'Change the URL inside the quotes to /api/v2.',s:'fetch("/api/v1/users", opts)',goal:{text:'fetch("/api/v2", opts)'},sol:'ci"/api/v2<Esc>'},
+     {t:'Move the return line below the assignment.',s:'function f() {\n  return x;\n  x = x * 2;\n}',at:[1,0],goal:{text:'function f() {\n  x = x * 2;\n  return x;\n}'},sol:'ddp'},
+     {t:'Swap the arguments so it reads add(b, a).',s:'add(a, b)',at:[0,4],goal:{text:'add(b, a)'},sol:'ci(b, a<Esc>'},
+     {t:'Delete both comment lines (the ones starting with //).',s:'// one\ncode();\n// two\nmore();',goal:{text:'code();\nmore();'},sol:'ddj.'}]}
+];
+
+const met=(v,g)=>v.mode==='n'&&!v.p.length&&(g.text===undefined||v.L.join('\n')===g.text)&&(!g.cur||(v.r===g.cur[0]&&v.c===g.cur[1]))&&(!g.saved||v.saved);
+
+const CHEAT=[
+{g:'Modes and files',rows:[['i','Insert before the cursor'],['a','Append after the cursor'],['I','Insert at start of line'],['A','Append at end of line'],['o','Open a new line below'],['O','Open a new line above'],['Esc','Return to Normal mode'],['R','Replace (overtype) mode'],[':w','Save the file'],[':q','Quit'],[':wq','Save and quit'],[':q!','Quit, discarding changes'],['ZZ','Save and quit (Normal mode)'],[':e!','Reload, discarding changes']]},
+{g:'Moving',rows:[['h j k l','Left, down, up, right'],['w','Start of next word'],['b','Start of previous word'],['e','End of word'],['W B E','Word motions by WORD (space-separated)'],['0','Start of line'],['^','First non-blank character'],['$','End of line'],['gg','First line of file'],['G','Last line of file'],['5G','Go to line 5 (also :5)'],['f{c}','Forward to character {c}'],['t{c}','Forward until just before {c}'],['F{c} T{c}','Find backwards'],[';','Repeat the last f/t/F/T'],[',','Repeat the last find, reversed'],['%','Jump to the matching bracket'],['{ }','Previous or next blank line'],['Ctrl-d','Down half a screen'],['Ctrl-u','Up half a screen']]},
+{g:'Editing',rows:[['x','Delete the character under the cursor'],['X','Delete the character before the cursor'],['r{c}','Replace one character with {c}'],['s','Delete a character and insert'],['S','Clear the line and insert'],['J','Join the next line onto this one'],['~','Toggle case'],['dd','Delete the line'],['D','Delete to end of line'],['cc','Change the whole line'],['C','Change to end of line'],['yy','Yank (copy) the line'],['p','Put (paste) after the cursor'],['P','Put before the cursor'],['u','Undo'],['Ctrl-r','Redo'],['.','Repeat the last change'],['>>','Indent the line'],['<<','Unindent the line']]},
+{g:'Operators and text objects',rows:[['dw','Delete to the next word'],['de','Delete to end of word'],['cw','Change to end of word'],['d$','Delete to end of line'],['dt{c}','Delete up to {c}'],['yw','Yank a word'],['3dd','Delete three lines'],['diw','Delete the word under the cursor'],['daw','Delete the word and a space'],['ciw','Change the word under the cursor'],['ci"','Change the text inside quotes'],['di(','Delete inside parentheses'],['da(','Delete parentheses and contents'],['ci{','Change inside braces'],['yi[','Yank inside square brackets']]},
+{g:'Search and replace',rows:[['/text','Search forward'],['?text','Search backward'],['n','Next match'],['N','Previous match'],['*','Search for the word under the cursor'],['#','Search for the word under the cursor, backwards'],[':noh','Clear search highlighting'],[':s/a/b/','Replace the first a with b on this line'],[':s/a/b/g','Replace every a on this line'],[':%s/a/b/g','Replace every a in the file'],[':2,5s/a/b/g','Replace in lines 2 to 5'],[':set nu','Show line numbers'],[':set rnu','Relative line numbers']]},
+{g:'Visual mode',rows:[['v','Select characters'],['V','Select whole lines'],['o','Jump to the other end of the selection'],['d','Delete the selection'],['y','Yank the selection'],['c','Change the selection'],['> <','Indent or unindent the selection'],['U u','Uppercase or lowercase the selection'],['iw i"','Select a text object']]}
+];
+</script>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* Progress lives in memory only, so it resets when the page is closed, reloaded or left.
+   Only the light/dark choice is remembered in the browser. */
+const KEEP=new Set(['vimlab-theme']),MEM=new Map();
+try{for(const k of ['vimlab-progress','vimlab-pos','vimlab-sandbox','vimlab-best'])localStorage.removeItem(k)}catch(e){}
+const store={get(k,d){if(!KEEP.has(k))return MEM.has(k)?JSON.parse(MEM.get(k)):d;try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){if(!KEEP.has(k)){MEM.set(k,JSON.stringify(v));return}try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const SPEC={'<Esc>':'Esc','<CR>':'Enter','<BS>':'⌫','<Tab>':'Tab','<Del>':'Del','<Left>':'←','<Right>':'→','<Up>':'↑','<Down>':'↓','<C-r>':'Ctrl-r','<C-d>':'Ctrl-d','<C-u>':'Ctrl-u','<C-w>':'Ctrl-w'};
+const fmtKeys=t=>{let h='',run='';const fl=()=>{if(run)h+='<kbd>'+esc(run.replace(/ /g,'␣'))+'</kbd>';run=''};for(const k of t){if(SPEC[k]){fl();h+='<kbd>'+SPEC[k]+'</kbd>'}else run+=k}fl();return h};
+
+function keyName(e,v){
+  if(e.metaKey||e.altKey)return null;
+  if(e.ctrlKey){const k=e.key.toLowerCase();if(k==='['||k==='c')return'<Esc>';if(k==='r'||k==='d'||k==='u')return'<C-'+k+'>';return null}
+  const m={Escape:'<Esc>',Enter:'<CR>',Backspace:'<BS>',Delete:'<Del>',ArrowLeft:'<Left>',ArrowRight:'<Right>',ArrowUp:'<Up>',ArrowDown:'<Down>'};
+  if(m[e.key])return m[e.key];
+  if(e.key==='Tab')return v.mode==='i'||v.mode==='R'?'<Tab>':null;
+  return e.key.length===1?e.key:null;
+}
+
+function makeEditor(host,vim,onkey){
+  host.innerHTML=`<div class="ed"><textarea class="kb" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Vim editor: focus and type Vim commands"></textarea><div class="buf" aria-live="off"></div><div class="st"><span class="sl"></span><span class="sr"></span></div><div class="tap">Click here, then type</div></div><div class="under"><div class="mk">${[['<Esc>','Esc'],['<C-r>','Ctrl-r'],['<CR>','Enter'],['<BS>','⌫']].map(([k,l])=>`<button type="button" data-k="${esc(k)}">${l}</button>`).join('')}</div><div class="klog">Your keys: <span class="ks"></span></div></div>`;
+  const ed=host.querySelector('.ed'),ta=host.querySelector('.kb'),buf=host.querySelector('.buf'),sl=host.querySelector('.sl'),sr=host.querySelector('.sr'),ks=host.querySelector('.ks');
+  const E={vim,focus(){ta.focus({preventScroll:true})},draw};
+  const after=()=>{draw();onkey&&onkey()};
+  ed.addEventListener('mousedown',e=>{e.preventDefault();E.focus()});
+  ed.addEventListener('click',()=>E.focus());
+  ta.addEventListener('keydown',e=>{if(e.isComposing||e.keyCode===229)return;const k=keyName(e,E.vim);if(!k)return;e.preventDefault();E.vim.key(k);after()});
+  ta.addEventListener('input',()=>{const t=ta.value;ta.value='';if(!t)return;for(const ch of t)E.vim.key(ch==='\n'?'<CR>':ch==='\t'?'<Tab>':ch);after()});
+  ta.addEventListener('focus',()=>ed.classList.add('on'));ta.addEventListener('blur',()=>ed.classList.remove('on'));
+  host.querySelectorAll('.mk button').forEach(b=>{b.addEventListener('pointerdown',e=>e.preventDefault());b.addEventListener('click',()=>{E.vim.key(b.dataset.k);after();E.focus()})});
+  function draw(){
+    const v=E.vim,L=v.L,ins=v.mode==='i'||v.mode==='R';let vs=-1,ve=-1,vr=null,re=null;
+    if(v.mode==='v'){const a=v.off(v.va[0],v.va[1]),b=v.off(v.r,v.c);vs=Math.min(a,b);ve=Math.max(a,b)}
+    if(v.mode==='V')vr=[Math.min(v.va[0],v.r),Math.max(v.va[0],v.r)];
+    if(v.hl&&v.srch)re=v.rx(v.srch.pat,'g');
+    let out='',base=0;
+    for(let i=0;i<L.length;i++){
+      const s=L[i],n=Math.max(s.length+(i===v.r&&ins?1:0),1),cl=Array(n).fill('');
+      if(re){re.lastIndex=0;let m;while((m=re.exec(s))){if(!m[0].length){re.lastIndex++;continue}for(let j=m.index;j<m.index+m[0].length;j++)cl[j]+=' m'}}
+      if(vs>=0)for(let j=0;j<n;j++){const o=base+j;if(o>=vs&&o<=ve)cl[j]+=' v'}
+      if(vr&&i>=vr[0]&&i<=vr[1])for(let j=0;j<n;j++)cl[j]+=' v';
+      if(i===v.r&&v.mode!=='c')cl[Math.min(v.c,n-1)]+=ins?' ci':' cn';
+      let h='',cur='',run='';const fl=()=>{if(run)h+=cur?`<span class="${cur.trim()}">${esc(run)}</span>`:esc(run);run=''};
+      for(let j=0;j<n;j++){if(cl[j]!==cur){fl();cur=cl[j]}run+=s[j]===undefined?' ':s[j]==='\t'?' ':s[j]}fl();
+      const num=v.rnu&&i!==v.r?Math.abs(i-v.r):i+1;
+      out+=`<div class="ln${i===v.r?' cur':''}">${v.number||v.rnu?`<span class="no">${num}</span>`:''}<span>${h}</span></div>`;
+      base+=s.length+1;
+    }
+    for(let i=L.length;i<10;i++)out+='<div class="ln"><span class="tl">~</span></div>';
+    buf.innerHTML=out;
+    const label={i:'-- INSERT --',R:'-- REPLACE --',v:'-- VISUAL --',V:'-- VISUAL LINE --'}[v.mode];
+    sl.innerHTML=v.mode==='c'?esc(v.ct+v.cmd)+'<span class="cn"> </span>':label?`<span class="md">${label}</span>`:v.msg?`<span class="${/^E\d/.test(v.msg)?'err':''}">${esc(v.msg)}</span>`:'<span class="nm">NORMAL</span>';
+    sr.innerHTML=`<span class="sc">${esc(v.p.join(''))}</span>${v.r+1},${v.c+1}`;
+    ks.innerHTML=v.log.length?fmtKeys(v.log.slice(-40)):'<span>none yet</span>';
+    const ln=buf.querySelector('.ln.cur');
+    if(ln){const t=ln.offsetTop,b=t+ln.offsetHeight;if(t<buf.scrollTop)buf.scrollTop=t-10;else if(b>buf.scrollTop+buf.clientHeight)buf.scrollTop=b-buf.clientHeight+10}
+    const cc=buf.querySelector('.cn,.ci');
+    if(cc){const l=cc.offsetLeft;if(l<buf.scrollLeft+60)buf.scrollLeft=Math.max(0,l-60);else if(l>buf.scrollLeft+buf.clientWidth-40)buf.scrollLeft=l-buf.clientWidth+80}
+  }
+  draw();return E;
+}
+
+/* ---------- lessons ---------- */
+const prog=store.get('vimlab-progress',{});
+const exId=(l,e)=>LESSONS[l].id+'-'+e;
+const TOTAL=LESSONS.reduce((n,l)=>n+l.ex.length,0);
+let li=0,ei=0,won=false,view='lessons';
+const v1=new Vim('');
+const ed1=makeEditor($('ed1'),v1,check);
+
+function updateProgress(){const d=Object.keys(prog).length,p=Math.round(100*d/TOTAL);$('progPct').textContent=p+'%';$('progTxt').textContent=`${d} of ${TOTAL} exercises solved`;$('progBar').style.width=p+'%'}
+function renderList(){
+  $('lList').innerHTML=LESSONS.map((L,i)=>{const d=L.ex.filter((_,e)=>prog[exId(i,e)]!=null).length;return`<li><button type="button" data-i="${i}" class="${i===li?'act':''} ${d===L.ex.length?'ok':''}"><span class="n">${d===L.ex.length?'✓':i+1}</span><span class="t">${esc(L.title)}</span><span class="ck">${d}/${L.ex.length}</span></button></li>`}).join('');
+  const a=$('lList').querySelector('.act');if(a&&matchMedia('(max-width:860px)').matches)a.scrollIntoView({inline:'center',block:'nearest'});
+}
+function openEx(focus){
+  const L=LESSONS[li],x=L.ex[ei];
+  v1.load(x.s,x.at||[0,0]);
+  if(x.pre){for(const k of parseKeys(x.pre))v1._k(k);v1.count=0;v1.log=[];v1.msg=''}
+  won=false;
+  $('lTitle').textContent=L.title;$('lIntro').innerHTML=L.intro;
+  $('lKeys').innerHTML=L.keys.map(([k,d])=>`<span>${k.split(' ').map(x=>'<kbd>'+esc(x)+'</kbd>').join(' ')} ${esc(d)}</span>`).join('');
+  $('exNum').textContent=`Exercise ${ei+1} of ${L.ex.length}`;
+  $('exTask').textContent=x.t;
+  $('exDots').innerHTML=L.ex.map((_,e)=>`<button type="button" data-e="${e}" aria-label="Exercise ${e+1}" class="${prog[exId(li,e)]!=null?'ok':''} ${e===ei?'cur':''}">${e+1}</button>`).join('');
+  $('exSol').hidden=true;$('bSol').textContent='Show solution';$('exWin').hidden=true;
+  const best=prog[exId(li,ei)];
+  $('exStat').textContent=`Par ${parseKeys(x.sol).length}`+(best!=null?` · your best ${best}`:'');
+  $('bPrev').disabled=li===0&&ei===0;
+  $('bNext').textContent=ei<L.ex.length-1?'Next':li<LESSONS.length-1?'Next lesson':'Done';
+  renderList();ed1.draw();store.set('vimlab-pos',[li,ei]);
+  if(focus)ed1.focus();
+}
+function check(){
+  const x=LESSONS[li].ex[ei],par=parseKeys(x.sol).length;
+  $('exStat').textContent=`Keys ${v1.count} · par ${par}`;
+  if(won||!met(v1,x.goal))return;
+  won=true;const id=exId(li,ei),n=v1.count;
+  prog[id]=prog[id]==null?n:Math.min(prog[id],n);store.set('vimlab-progress',prog);
+  const w=$('exWin');w.hidden=false;
+  w.innerHTML=`<b>${n<=par?'Solved at par or better':'Solved'}</b><span>${n} keys, par ${par}.${n>par?' Peek at the solution for a shorter route.':''}</span><span style="flex:1"></span><button type="button" id="bWinNext">${$('bNext').textContent} →</button>`;
+  $('bWinNext').onclick=()=>step(1);
+  updateProgress();renderList();
+  $('exDots').querySelectorAll('button')[ei].classList.add('ok');
+}
+function step(d){
+  const L=LESSONS[li];ei+=d;
+  if(ei>=L.ex.length){if(li<LESSONS.length-1){li++;ei=0}else ei=L.ex.length-1}
+  if(ei<0){if(li>0){li--;ei=LESSONS[li].ex.length-1}else ei=0}
+  openEx(true);
+}
+$('lList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;li=+b.dataset.i;ei=0;openEx(true)});
+$('exDots').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ei=+b.dataset.e;openEx(true)});
+$('bReset').onclick=()=>openEx(true);
+$('bPrev').onclick=()=>step(-1);$('bNext').onclick=()=>step(1);
+$('bSol').onclick=()=>{const s=$('exSol');s.hidden=!s.hidden;$('bSol').textContent=s.hidden?'Show solution':'Hide solution';s.innerHTML='Solution: '+fmtKeys(parseKeys(LESSONS[li].ex[ei].sol))};
+
+/* ---------- sandbox ---------- */
+const SAMPLE=`# Practice file: edit anything, nothing here is saved anywhere
+The quick brown fox jumps over the lazy dog.
+Vim is a modal editor: keys are commands in Normal mode.
+
+function greet(name) {
+const msg = "Hello, " + name;
+console.log(msg);
+return msg;
+}
+
+greet("world");
+
+todo: rename greet to welcome
+todo: change "Hello" to "Hi"
+todo: delete this line`;
+const v2=new Vim(SAMPLE);
+const ed2=makeEditor($('ed2'),v2,()=>store.set('vimlab-sandbox',v2.L.join('\n')));
+$('bSbReset').onclick=()=>{v2.load(SAMPLE);ed2.draw();ed2.focus();store.set('vimlab-sandbox',SAMPLE)};
+$('bSbClear').onclick=()=>{v2.load('');ed2.draw();ed2.focus();store.set('vimlab-sandbox','')};
+
+/* ---------- drill ---------- */
+const POOL=CHEAT.filter(g=>g.g!=='Visual mode').flatMap(g=>g.rows.map(([k,d])=>({k,d,g:g.g})));
+const ROUND=25,MODES=['Name the keys','Name the action'];
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const kbds=k=>k.split(' ').map(x=>'<kbd>'+esc(x)+'</kbd>').join(' ');
+let dir=0,cur=null,answered=false;
+const newRound=()=>({qs:shuf(POOL.slice()).slice(0,ROUND),i:0,correct:0,answered:0,streak:0,last:null,done:false});
+let S=[newRound(),newRound()];
+const pct=s=>s.answered?Math.round(100*s.correct/s.answered):0;
+function drawModes(){
+  $('dModes').innerHTML=S.map((s,m)=>`<div class="mcard ${m===dir?'act':''}"><h3>${MODES[m]}</h3><span class="big">${s.answered?pct(s)+'%':'–'}</span> <span class="sub">${s.done?'round complete':s.answered?`${s.correct} of ${s.answered} right so far`:'not started'}${s.last!=null?` · last round ${s.last}%`:''}</span></div>`).join('');
+}
+function drawScore(){const s=S[dir];$('dNum').textContent=`${Math.min(s.i+1,ROUND)}/${ROUND}`;$('dPct').textContent=pct(s)+'%';$('dStreak').textContent=s.streak;drawModes()}
+function showQ(){
+  const s=S[dir];if(s.done)return showResult();
+  const q=s.qs[s.i],same=shuf(POOL.filter(x=>x!==q&&x.g===q.g)),other=shuf(POOL.filter(x=>x!==q&&x.g!==q.g));
+  const opts=shuf([q,...[...same,...other].slice(0,3)]);cur={q,opts};answered=false;
+  $('dQ').innerHTML=dir===0?`Which keys: <b>${esc(q.d.toLowerCase())}</b>?`:`What does ${kbds(q.k)} do?`;
+  $('dOpts').hidden=false;
+  $('dOpts').innerHTML=opts.map((o,i)=>`<button type="button" data-i="${i}"><span class="ix">${i+1}</span><span>${dir===0?kbds(o.k):esc(o.d)}</span></button>`).join('');
+  $('dFb').textContent='';$('dNext').textContent=s.i===ROUND-1?'See your score':'Next question';$('dNext').disabled=true;
+  drawScore();
+}
+function showResult(){
+  const s=S[dir],p=pct(s);cur=null;answered=false;
+  $('dQ').textContent=`${MODES[dir]}: round complete`;
+  $('dOpts').hidden=true;
+  $('dFb').innerHTML=`<div class="res"><b>${p}%</b><p>${s.correct} of ${ROUND} correct. ${p>=90?'Excellent.':p>=70?'Solid. Review the misses on the cheat sheet.':'Keep practising; the cheat sheet tab has every command.'}</p></div>`;
+  $('dNext').textContent='Start a new round';$('dNext').disabled=false;
+  drawScore();$('dNum').textContent=`${ROUND}/${ROUND}`;
+}
+function answer(i){
+  const s=S[dir];if(answered||!cur||s.done)return;answered=true;
+  const ok=cur.opts[i]===cur.q,bs=$('dOpts').querySelectorAll('button');
+  bs[cur.opts.indexOf(cur.q)].classList.add('right');if(!ok)bs[i].classList.add('wrong');
+  s.answered++;if(ok){s.correct++;s.streak++}else s.streak=0;
+  $('dFb').innerHTML=ok?'Correct.':`Not quite: ${esc(cur.q.d)} is ${kbds(cur.q.k)}.`;
+  $('dNext').disabled=false;drawScore();$('dNext').focus({preventScroll:true});
+}
+function next(){
+  const s=S[dir];
+  if(s.done){const last=s.last;S[dir]=newRound();S[dir].last=last;return showQ()}
+  if(!answered)return;
+  s.i++;if(s.i>=ROUND){s.done=true;s.last=pct(s);return showResult()}
+  showQ();
+}
+function setDir(d){dir=d;$('dA').classList.toggle('act',d===0);$('dB').classList.toggle('act',d===1);showQ()}
+$('dOpts').addEventListener('click',e=>{const b=e.target.closest('button');if(b)answer(+b.dataset.i)});
+$('dNext').onclick=next;
+$('dRestart').onclick=()=>{const last=S[dir].last;S[dir]=newRound();S[dir].last=last;showQ()};
+$('dA').onclick=()=>setDir(0);$('dB').onclick=()=>setDir(1);
+addEventListener('keydown',e=>{if(view!=='drill'||e.target.matches('input,textarea')||!$('rsModal').hidden)return;if(/^[1-4]$/.test(e.key))answer(+e.key-1);else if(e.key==='Enter'&&(answered||S[dir].done)&&e.target.tagName!=='BUTTON'){e.preventDefault();next()}});
+
+/* ---------- cheat sheet ---------- */
+function renderCS(){
+  const q=$('csQ').value.trim().toLowerCase();
+  $('csGrid').innerHTML=CHEAT.map(g=>{const rows=g.rows.filter(([k,d])=>!q||k.toLowerCase().includes(q)||d.toLowerCase().includes(q)||g.g.toLowerCase().includes(q));if(!rows.length)return'';return`<div class="cg"><h3>${esc(g.g)}</h3>${rows.map(([k,d])=>`<div class="cr"><span class="k">${k.split(' ').map(x=>'<kbd>'+esc(x)+'</kbd>').join(' ')}</span><span>${esc(d)}</span></div>`).join('')}</div>`}).join('')||'<p>No commands match.</p>';
+}
+$('csQ').addEventListener('input',renderCS);
+
+/* ---------- theme ---------- */
+const root=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)');
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':mq.matches;
+function syncTheme(){const d=isDark();$('bTheme').textContent=d?'Light mode':'Dark mode';$('bTheme').setAttribute('aria-pressed',String(d))}
+const savedTheme=store.get('vimlab-theme',null);if(savedTheme)root.dataset.theme=savedTheme;
+$('bTheme').onclick=()=>{const t=isDark()?'light':'dark';root.dataset.theme=t;store.set('vimlab-theme',t);syncTheme()};
+mq.addEventListener?.('change',syncTheme);
+new MutationObserver(syncTheme).observe(root,{attributes:true,attributeFilter:['data-theme']});
+syncTheme();
+
+/* ---------- reset all ---------- */
+const modal=$('rsModal');let lastFocus=null;
+const closeModal=()=>{modal.hidden=true;lastFocus&&lastFocus.focus({preventScroll:true})};
+$('bResetAll').onclick=()=>{lastFocus=document.activeElement;modal.hidden=false;$('rsNo').focus()};
+$('rsNo').onclick=closeModal;
+modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
+modal.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeModal()}if(e.key==='Tab'){const a=$('rsNo'),b=$('rsYes');if(e.shiftKey&&document.activeElement===a){e.preventDefault();b.focus()}else if(!e.shiftKey&&document.activeElement===b){e.preventDefault();a.focus()}}});
+$('rsYes').onclick=()=>{
+  for(const k of Object.keys(prog))delete prog[k];
+  MEM.clear();
+  li=0;ei=0;v2.load(SAMPLE);ed2.draw();
+  S=[newRound(),newRound()];showQ();
+  openEx(false);updateProgress();modal.hidden=true;
+  location.hash='lessons';
+};
+
+/* ---------- routing & boot ---------- */
+const VIEWS=['intro','lessons','sandbox','drill','cheatsheet'];
+function route(){
+  view=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'intro';
+  VIEWS.forEach(v=>{$('v-'+v).hidden=v!==view});
+  document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('act',a.getAttribute('href')==='#'+view));
+  if(view==='sandbox')ed2.draw();if(view==='lessons')ed1.draw();if(view==='drill')drawScore();
+}
+addEventListener('hashchange',route);
+function start(d){
+  const pos=d&&d.li!=null?[d.li,d.ei]:store.get('vimlab-pos',[0,0]);
+  li=Math.min(pos[0]|0,LESSONS.length-1);ei=Math.min(pos[1]|0,LESSONS[li].ex.length-1);
+  const sb=d&&typeof d.sb==='string'?d.sb:store.get('vimlab-sandbox',null);
+  if(typeof sb==='string'){v2.load(sb);v2.orig=SAMPLE}
+  openEx(false);ed2.draw();renderCS();updateProgress();showQ();route();
+}
+window.claude?.hot?.snapshot?.(()=>({li,ei,sb:v2.L.join('\n')}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
